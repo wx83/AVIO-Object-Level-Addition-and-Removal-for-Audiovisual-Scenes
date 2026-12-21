@@ -22,50 +22,41 @@ CKPT_URL = "https://huggingface.co/WitneyWW/javisdit-0904-fpsfix-ckpts"
 REPO_URL = "https://github.com/wx83/AVIO-Object-Level-Addition-and-Removal-for-Audiovisual-Scenes"
 
 AUTHORS = [
-    "Weihan Xu", "Kan Jen Cheng", "Koichi Saito", "Jingyu Shi", "Tingle Li", "Yisi Liu",
-    "Liming Wang", "Masato Ishii", "Takashi Shibuya", "Gopala Anumanchipalli", "Paul Pu Liang",
+    ("Weihan Xu", "1,2"), ("Kan Jen Cheng", "3"), ("Koichi Saito", "5"), ("Jingyu Shi", "6"), ("Tingle Li", "4"),
+    ("Yisi Liu", "4"), ("Liming Wang", "2"), ("Masato Ishii", "5"), ("Takashi Shibuya", "5"),
+    ("Gopala Anumanchipalli", "4"), ("Paul Pu Liang", "2"),
+]
+AFFILIATIONS = [
+    "University of Washington", "Massachusetts Institute of Technology", "University of Maryland, College Park",
+    "University of California, Berkeley", "Sony Research", "Independent Researcher",
 ]
 
 ABSTRACT = [
     "Adding or removing a sounding object requires coordinated changes to visual content and sound while "
-    "preserving the surrounding scene. Yet paired supervision for localized non-speech audiovisual editing "
-    "remains limited, as visual and acoustic edits must target the same object and isolate its sound from "
-    "overlapping sources.",
-    "To address this gap, we introduce <strong>AVIOBench</strong>, a dataset comprising 37.9 hours of paired "
-    "audiovisual examples spanning 1,878 target-object names. AVIOBench links the visual presence and acoustic "
-    "contribution of each target object through a shared identity and visual mask. Our automated pipeline uses "
-    "visual grounding and cross-modal consistency to select target-sound removal candidates, then jointly "
-    "refines the audiovisual pairs to improve perceptual quality and cross-modal consistency.",
-    "Building on this dataset, we propose <strong>AVIO</strong>, which adapts a pretrained text-to-audiovisual "
-    "generation model through source-conditioned feature modulation to jointly learn object addition and "
-    "removal. We train one model to edit from an object name, with or without a reference frame. For "
-    "first-frame-conditioned addition, the edited first frame specifies the appearance and initial placement "
-    "of the object. Quantitative and qualitative evaluations demonstrate effective audiovisual object removal "
-    "and addition, with optional reference guidance providing appearance and placement control for addition.",
+    "preserving the surrounding scene, yet paired supervision for such edits is scarce. We introduce "
+    "<strong>AVIOBench</strong>, 37.9 hours of paired audiovisual examples spanning 1,878 target-object names, "
+    "built by an automated pipeline that links each object's visual presence and sound through a shared identity "
+    "and mask. On it we train <strong>AVIO</strong>, which adapts a pretrained text-to-audiovisual generator "
+    "through source-conditioned feature modulation to add and remove objects from an object name, with an "
+    "optional reference frame for appearance and placement control.",
 ]
 
 TEASER_CAPTION = (
-    "<strong>Audiovisual object addition and removal with AVIO.</strong> (a) A donkey and its braying are added "
-    "to the scene, with an optional reference frame specifying initial placement and appearance. (b) A lion and "
-    "its roaring are removed while the vehicle and its sound are preserved."
+    "<strong>AVIO</strong> adds a donkey with its braying (a) and removes a lion with its roaring (b), "
+    "while the rest of the scene and soundtrack are preserved."
 )
 DATASET_CAPTION = (
-    "<strong>AVIOBench construction pipeline.</strong> For each clip we identify the primary sounding object, "
-    "remove it visually by segmentation (SAM 3) and inpainting (EffectErase), and remove its sound by separation "
-    "(SAM-Audio, several prompts and seeds, ranked by ImageBind). Automatic filters discard unreliable "
-    "candidates, and the edited streams are jointly refined (LTX2) to form the object-absent target pair."
+    "<strong>AVIOBench pipeline.</strong> The sounding object is segmented and inpainted out (SAM 3, EffectErase) "
+    "and its sound separated out (SAM-Audio, best of several prompts and seeds). Automatic filters drop unreliable "
+    "candidates and the pair is jointly refined."
 )
 METHOD_LEAD = (
-    "AVIO adapts a pretrained text-to-audiovisual diffusion transformer (JavisDiT++) by conditioning it on the "
-    "source audiovisual latents. Video and audio tokens of the source clip are temporally aligned and injected "
-    "through <strong>source-conditioned feature modulation</strong>, so the same network learns both addition and "
-    "removal from an object name. An optional reference frame gives appearance and placement control for addition."
+    "A pretrained text-to-audiovisual DiT (JavisDiT++) is conditioned on the source clip through "
+    "<strong>source-conditioned feature modulation</strong>; one model learns both addition and removal."
 )
 METHOD_CAPTION = (
-    "<strong>Overview of AVIO.</strong> Source video and audio are encoded, temporally aligned and added to the "
-    "flow-time embedding that modulates the pretrained generator. A reference-guided curriculum progressively "
-    "increases the dropout of the first target frame during training, so one model serves text-only and "
-    "first-frame-conditioned editing."
+    "<strong>Overview of AVIO.</strong> A reference-guided curriculum increases first-frame dropout during "
+    "training, so the same model serves text-only and first-frame-conditioned editing."
 )
 
 # Page order of the index.md top-level sections, with the static blocks slotted in.
@@ -243,8 +234,7 @@ def render(intro, nodes):
 
     dataset_fig = (f'<figure class="fig"><img src="static/images/dataset.jpg" alt="AVIOBench data construction pipeline." loading="lazy">'
                    f'<figcaption>{DATASET_CAPTION}</figcaption></figure>'
-                   f'<h3>Sample pairs</h3><p class="muted note">Each pair is used in both directions: original → edited for removal, '
-                   f'edited → original for addition. The mask clip is shown for reference and is not an input to AVIO.</p>')
+                   f'<h3>Sample pairs</h3>')
     parts.append(render_section(secs["dataset"], flip(), dataset_fig))
 
     parts.append(f'''<section id="method"{" class=soft" if flip() else ""}><div class="wrap">
@@ -257,11 +247,12 @@ def render(intro, nodes):
 
     nav = '<a href="#abstract">Abstract</a><a href="#dataset">Dataset</a><a href="#method">Method</a>' + "".join(
         f'<a href="#{sid}">{NAV_LABEL[sid]}</a>' for sid in SECTION_ORDER[1:])
-    authors = ", ".join(AUTHORS)
+    authors = ", ".join(f'{n}<sup>{a}</sup>' for n, a in AUTHORS)
+    affils = " &nbsp; ".join(f'<sup>{i + 1}</sup>{a}' for i, a in enumerate(AFFILIATIONS))
     n_ex = sum(1 for n in nodes if n["kind"] == "ex")
     n_clip = sum(len(n["figs"]) for n in nodes if n["kind"] == "ex")
     return (TEMPLATE.replace("{{BODY}}", "\n".join(parts)).replace("{{NAV}}", nav)
-            .replace("{{INTRO}}", intro or "").replace("{{AUTHORS}}", authors)
+            .replace("{{INTRO}}", intro or "").replace("{{AUTHORS}}", authors).replace("{{AFFILS}}", affils)
             .replace("{{TITLE}}", TITLE).replace("{{SUBTITLE}}", SUBTITLE)
             .replace("{{ARXIV}}", ARXIV_URL).replace("{{DATASET}}", DATASET_URL).replace("{{CKPT}}", CKPT_URL).replace("{{REPO}}", REPO_URL)
             .replace("{{N_EX}}", str(n_ex)).replace("{{N_CLIP}}", str(n_clip)))
@@ -320,7 +311,9 @@ section p{max-width:820px}
 .hero h1{font-size:clamp(28px,4.4vw,44px);margin:0 auto 16px;max-width:900px}
 .hero h1 .acts{color:var(--accent)}
 .hero .authors{font-size:16.5px;margin:0 auto;max-width:860px}
-.hero .venue{color:var(--muted);margin:6px 0 22px}
+.hero .authors sup{font-size:11px;color:var(--muted);margin-left:1px}
+.hero .affils{color:var(--muted);font-size:14px;margin:8px auto 22px;max-width:860px}
+.hero .affils sup{font-size:10px;margin-right:2px}
 .buttons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-size:15px}
 .btn:hover{background:#000}
@@ -418,7 +411,7 @@ footer a{color:var(--muted)}
   <div class="wrap">
     <h1><span class="acts">{{TITLE}}</span>: {{SUBTITLE}}</h1>
     <p class="authors">{{AUTHORS}}</p>
-    <p class="venue">Project page · audiovisual object addition and removal</p>
+    <p class="affils">{{AFFILS}}</p>
     <div class="buttons">
       <a class="btn" href="{{ARXIV}}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zm8 1.5V8h4.5zM8 11h8v1.5H8zm0 3h8v1.5H8zm0 3h5v1.5H8z"/></svg>Paper</a>
       <a class="btn" href="{{DATASET}}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2C7 2 3 3.6 3 5.5v13C3 20.4 7 22 12 22s9-1.6 9-3.5v-13C21 3.6 17 2 12 2zm0 2c4.4 0 7 1.3 7 1.5S16.4 7 12 7 5 5.7 5 5.5 7.6 4 12 4zm7 14.5c0 .2-2.6 1.5-7 1.5s-7-1.3-7-1.5v-3.2C6.6 16.2 9.2 16.7 12 16.7s5.4-.5 7-1.4zm0-5.8c0 .2-2.6 1.5-7 1.5s-7-1.3-7-1.5V9.5C6.6 10.4 9.2 11 12 11s5.4-.6 7-1.5z"/></svg>AVIOBench</a>
@@ -432,8 +425,7 @@ footer a{color:var(--muted)}
 
 <footer>
   <div class="wrap">
-    <p class="hint" style="text-align:center;max-width:none">{{INTRO}}</p>
-    <p style="margin:6px auto 0;max-width:none"><b>Play all</b> runs a card's clips in sync; the speaker button picks whose audio you hear. {{N_EX}} examples, {{N_CLIP}} clips. Page generated from <code>index.md</code>.</p>
+    <p style="margin:0 auto;max-width:none">All clips are 5 s, 256×256, 16 fps, from the held-out test set. <b>Play all</b> plays a card's clips in sync; the speaker button picks whose audio you hear.</p>
   </div>
 </footer>
 

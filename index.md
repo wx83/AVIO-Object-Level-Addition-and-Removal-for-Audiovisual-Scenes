@@ -44,7 +44,7 @@ figcaption span { color: #777; font-size: 11.5px; }
 <p class="desc" style="margin-top:10px">All clips are 5 s, 256×256, 16 fps. Every example comes from the held-out test set; the tag on each card (R = removal, A = addition, D = dataset, F = failure) identifies it across sections. <b>Input</b> is what a method receives, <b>Reference</b> is the ground-truth edit.</p>
 
 <h1 id="dataset"><span class="num">1</span>Dataset</h1>
-<p class="desc">Each pair is built from one real clip: the named object is segmented with a text-prompted video segmenter and inpainted out, and its sound is separated out of the soundtrack. A pair is used in both directions — original → edited for removal, edited → original for addition. 24,444 training / 1,389 validation / 1,425 test pairs; the test set covers 374 object descriptions.</p>
+<p class="desc">Each pair comes from one real clip and is used in both directions: original → edited for removal, edited → original for addition. 24,444 training / 1,389 validation / 1,425 test pairs.</p>
 
 <div class="pair">
 <div class="ex"><span class="tag">D1</span><p class="prompt">Object: <q>flute</q></p><div class="row c3"><figure><video controls preload="metadata" playsinline src="samples/data/rjT8KXyEsjg_000130_0.mp4"></video><figcaption><b>Original clip</b><br><span>object present</span></figcaption></figure><figure><video controls muted preload="metadata" playsinline src="samples/data/rjT8KXyEsjg_000130_1.mp4"></video><figcaption><b>Object mask</b><br><span>text-prompted segmentation</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/data/rjT8KXyEsjg_000130_2.mp4"></video><figcaption><b>Edited clip</b><br><span>object inpainted out, its sound separated out</span></figcaption></figure></div></div>
@@ -58,10 +58,10 @@ figcaption span { color: #777; font-size: 11.5px; }
 </div>
 
 <h1 id="best-results"><span class="num">2</span>Best results</h1>
-<p class="desc">Our model edits the picture and the soundtrack jointly. These showcase clips reappear in the baseline comparisons below under the same tags.</p>
+<p class="desc">AVIO edits picture and soundtrack jointly. The same clips reappear in the baseline comparisons below.</p>
 
 <h2 id="best-removal"><span class="num">2.1</span>Text-guided removal</h2>
-<p class="desc">Text prompt only. The object is clearly visible and audible in the input and is gone from both the picture and the soundtrack in our output.</p>
+<p class="desc">Text prompt only.</p>
 
 <div class="pair">
 <div class="ex"><span class="tag">R1</span><p class="prompt">Remove <q>brass instrument</q></p><div class="row c3"><figure><video controls preload="metadata" playsinline src="samples/best_rm/LUJIZD6WEfc_0.mp4"></video><figcaption><b>Input</b></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/best_rm/LUJIZD6WEfc_1.mp4"></video><figcaption><b>Ours</b><br><span>text only</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/best_rm/LUJIZD6WEfc_2.mp4"></video><figcaption><b>Reference</b></figcaption></figure></div></div>
@@ -72,7 +72,7 @@ figcaption span { color: #777; font-size: 11.5px; }
 </div>
 
 <h2 id="best-addition"><span class="num">2.2</span>Text + first-frame addition</h2>
-<p class="desc">Text prompt plus the first frame of the target. The input contains neither the object nor its sound; our output adds both, in sync.</p>
+<p class="desc">Text prompt plus the first frame of the target.</p>
 
 <div class="pair">
 <div class="ex"><span class="tag">A1</span><p class="prompt">Add <q>flute</q></p><div class="row c3"><figure><video controls preload="metadata" playsinline src="samples/best_add/rjT8KXyEsjg_000130_0.mp4"></video><figcaption><b>Input</b></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/best_add/rjT8KXyEsjg_000130_1.mp4"></video><figcaption><b>Ours</b><br><span>text + first frame</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/best_add/rjT8KXyEsjg_000130_2.mp4"></video><figcaption><b>Reference</b></figcaption></figure></div></div>
@@ -83,10 +83,10 @@ figcaption span { color: #777; font-size: 11.5px; }
 </div>
 
 <h1 id="unimodal"><span class="num">3</span>Comparison with unimodal editing baselines</h1>
-<p class="desc">Unimodal editors change one modality and leave the other untouched, and none of them supports addition, so this comparison is on removal (clips R1–R5). Each baseline is judged in its own modality; one cascade of a video editor and an audio editor follows.</p>
+<p class="desc">Unimodal editors change one modality only and none supports addition, so this comparison is on removal (R1–R5).</p>
 
 <h2 id="uni-video"><span class="num">3.1</span>Video-only baselines</h2>
-<p class="desc">ROSE, VideoPainter and LGVI edit the picture only. All clips in this block are silent, so only the visual edit is compared.</p>
+<p class="desc">ROSE, VideoPainter and LGVI edit the picture only; all clips here are silent.</p>
 
 <div class="ex"><span class="tag">R1</span><p class="prompt">Remove <q>brass instrument</q></p><div class="row c6"><figure><video controls muted preload="metadata" playsinline src="samples/uni_rm_video/LUJIZD6WEfc_0.mp4"></video><figcaption><b>Input</b></figcaption></figure><figure><video controls muted preload="metadata" playsinline src="samples/uni_rm_video/LUJIZD6WEfc_1.mp4"></video><figcaption><b>ROSE</b><br><span>video-only</span></figcaption></figure><figure><video controls muted preload="metadata" playsinline src="samples/uni_rm_video/LUJIZD6WEfc_2.mp4"></video><figcaption><b>VideoPainter</b><br><span>video-only</span></figcaption></figure><figure><video controls muted preload="metadata" playsinline src="samples/uni_rm_video/LUJIZD6WEfc_3.mp4"></video><figcaption><b>LGVI</b><br><span>video-only</span></figcaption></figure><figure><video controls muted preload="metadata" playsinline src="samples/uni_rm_video/LUJIZD6WEfc_4.mp4"></video><figcaption><b>Ours</b><br><span>joint, text only</span></figcaption></figure><figure><video controls muted preload="metadata" playsinline src="samples/uni_rm_video/LUJIZD6WEfc_5.mp4"></video><figcaption><b>Reference</b></figcaption></figure></div></div>
 <div class="ex"><span class="tag">R2</span><p class="prompt">Remove <q>birds chirping</q></p><div class="row c6"><figure><video controls muted preload="metadata" playsinline src="samples/uni_rm_video/AyCyXaQEWXc_0.mp4"></video><figcaption><b>Input</b></figcaption></figure><figure><video controls muted preload="metadata" playsinline src="samples/uni_rm_video/AyCyXaQEWXc_1.mp4"></video><figcaption><b>ROSE</b><br><span>video-only</span></figcaption></figure><figure><video controls muted preload="metadata" playsinline src="samples/uni_rm_video/AyCyXaQEWXc_2.mp4"></video><figcaption><b>VideoPainter</b><br><span>video-only</span></figcaption></figure><figure><video controls muted preload="metadata" playsinline src="samples/uni_rm_video/AyCyXaQEWXc_3.mp4"></video><figcaption><b>LGVI</b><br><span>video-only</span></figcaption></figure><figure><video controls muted preload="metadata" playsinline src="samples/uni_rm_video/AyCyXaQEWXc_4.mp4"></video><figcaption><b>Ours</b><br><span>joint, text only</span></figcaption></figure><figure><video controls muted preload="metadata" playsinline src="samples/uni_rm_video/AyCyXaQEWXc_5.mp4"></video><figcaption><b>Reference</b></figcaption></figure></div></div>
@@ -95,7 +95,7 @@ figcaption span { color: #777; font-size: 11.5px; }
 <div class="ex"><span class="tag">R5</span><p class="prompt">Remove <q>dogs</q></p><div class="row c6"><figure><video controls muted preload="metadata" playsinline src="samples/uni_rm_video/WzEee4M6HbA_000012_0.mp4"></video><figcaption><b>Input</b></figcaption></figure><figure><video controls muted preload="metadata" playsinline src="samples/uni_rm_video/WzEee4M6HbA_000012_1.mp4"></video><figcaption><b>ROSE</b><br><span>video-only</span></figcaption></figure><figure><video controls muted preload="metadata" playsinline src="samples/uni_rm_video/WzEee4M6HbA_000012_2.mp4"></video><figcaption><b>VideoPainter</b><br><span>video-only</span></figcaption></figure><figure><video controls muted preload="metadata" playsinline src="samples/uni_rm_video/WzEee4M6HbA_000012_3.mp4"></video><figcaption><b>LGVI</b><br><span>video-only</span></figcaption></figure><figure><video controls muted preload="metadata" playsinline src="samples/uni_rm_video/WzEee4M6HbA_000012_4.mp4"></video><figcaption><b>Ours</b><br><span>joint, text only</span></figcaption></figure><figure><video controls muted preload="metadata" playsinline src="samples/uni_rm_video/WzEee4M6HbA_000012_5.mp4"></video><figcaption><b>Reference</b></figcaption></figure></div></div>
 
 <h2 id="uni-audio"><span class="num">3.2</span>Audio-only baselines</h2>
-<p class="desc">ZEUS and AUDIT edit the soundtrack only. Audio players only, so only the audio edit is compared.</p>
+<p class="desc">ZEUS and AUDIT edit the soundtrack only.</p>
 
 <div class="ex"><span class="tag">R1</span><p class="prompt">Remove <q>brass instrument</q></p><div class="row c5"><figure class="au"><audio controls preload="none" src="samples/uni_rm_audio/LUJIZD6WEfc_0.mp3"></audio><figcaption><b>Input</b></figcaption></figure><figure class="au"><audio controls preload="none" src="samples/uni_rm_audio/LUJIZD6WEfc_1.mp3"></audio><figcaption><b>ZEUS</b><br><span>audio-only</span></figcaption></figure><figure class="au"><audio controls preload="none" src="samples/uni_rm_audio/LUJIZD6WEfc_2.mp3"></audio><figcaption><b>AUDIT</b><br><span>audio-only</span></figcaption></figure><figure class="au"><audio controls preload="none" src="samples/uni_rm_audio/LUJIZD6WEfc_3.mp3"></audio><figcaption><b>Ours</b><br><span>joint, text only</span></figcaption></figure><figure class="au"><audio controls preload="none" src="samples/uni_rm_audio/LUJIZD6WEfc_4.mp3"></audio><figcaption><b>Reference</b></figcaption></figure></div></div>
 <div class="ex"><span class="tag">R2</span><p class="prompt">Remove <q>birds chirping</q></p><div class="row c5"><figure class="au"><audio controls preload="none" src="samples/uni_rm_audio/AyCyXaQEWXc_0.mp3"></audio><figcaption><b>Input</b></figcaption></figure><figure class="au"><audio controls preload="none" src="samples/uni_rm_audio/AyCyXaQEWXc_1.mp3"></audio><figcaption><b>ZEUS</b><br><span>audio-only</span></figcaption></figure><figure class="au"><audio controls preload="none" src="samples/uni_rm_audio/AyCyXaQEWXc_2.mp3"></audio><figcaption><b>AUDIT</b><br><span>audio-only</span></figcaption></figure><figure class="au"><audio controls preload="none" src="samples/uni_rm_audio/AyCyXaQEWXc_3.mp3"></audio><figcaption><b>Ours</b><br><span>joint, text only</span></figcaption></figure><figure class="au"><audio controls preload="none" src="samples/uni_rm_audio/AyCyXaQEWXc_4.mp3"></audio><figcaption><b>Reference</b></figcaption></figure></div></div>
@@ -104,7 +104,7 @@ figcaption span { color: #777; font-size: 11.5px; }
 <div class="ex"><span class="tag">R5</span><p class="prompt">Remove <q>dogs</q></p><div class="row c5"><figure class="au"><audio controls preload="none" src="samples/uni_rm_audio/WzEee4M6HbA_000012_0.mp3"></audio><figcaption><b>Input</b></figcaption></figure><figure class="au"><audio controls preload="none" src="samples/uni_rm_audio/WzEee4M6HbA_000012_1.mp3"></audio><figcaption><b>ZEUS</b><br><span>audio-only</span></figcaption></figure><figure class="au"><audio controls preload="none" src="samples/uni_rm_audio/WzEee4M6HbA_000012_2.mp3"></audio><figcaption><b>AUDIT</b><br><span>audio-only</span></figcaption></figure><figure class="au"><audio controls preload="none" src="samples/uni_rm_audio/WzEee4M6HbA_000012_3.mp3"></audio><figcaption><b>Ours</b><br><span>joint, text only</span></figcaption></figure><figure class="au"><audio controls preload="none" src="samples/uni_rm_audio/WzEee4M6HbA_000012_4.mp3"></audio><figcaption><b>Reference</b></figcaption></figure></div></div>
 
 <h2 id="uni-cascade"><span class="num">3.3</span>Cascade: ROSE + ZEUS</h2>
-<p class="desc">The video edited by ROSE combined with the audio edited by ZEUS — two independent models, neither aware of the other's edit.</p>
+<p class="desc">Video from ROSE combined with audio from ZEUS, two independent models.</p>
 
 <div class="pair">
 <div class="ex"><span class="tag">R1</span><p class="prompt">Remove <q>brass instrument</q></p><div class="row c4"><figure><video controls preload="metadata" playsinline src="samples/uni_rm_cascade/LUJIZD6WEfc_0.mp4"></video><figcaption><b>Input</b></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/uni_rm_cascade/LUJIZD6WEfc_1.mp4"></video><figcaption><b>ROSE + ZEUS</b><br><span>video by ROSE, audio by ZEUS</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/uni_rm_cascade/LUJIZD6WEfc_2.mp4"></video><figcaption><b>Ours</b><br><span>joint, text only</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/uni_rm_cascade/LUJIZD6WEfc_3.mp4"></video><figcaption><b>Reference</b></figcaption></figure></div></div>
@@ -115,10 +115,10 @@ figcaption span { color: #777; font-size: 11.5px; }
 </div>
 
 <h1 id="joint"><span class="num">4</span>Comparison with joint audio-visual editing baselines</h1>
-<p class="desc">InstructAV2AV and ours generate both streams. AVI-Edit generates the video and is given the target audio track; CoherentAVEdit generates the audio and is given the edited video.</p>
+<p class="desc">InstructAV2AV and AVIO generate both streams. AVI-Edit is given the target audio; CoherentAVEdit is given the edited video.</p>
 
 <h2 id="joint-removal"><span class="num">4.1</span>Removal</h2>
-<p class="desc">Clips R1–R5. All methods receive the input clip and the text prompt.</p>
+<p class="desc">All methods receive the input clip and the text prompt.</p>
 
 <div class="ex"><span class="tag">R1</span><p class="prompt">Remove <q>brass instrument</q></p><div class="row c6"><figure><video controls preload="metadata" playsinline src="samples/joint_rm/LUJIZD6WEfc_0.mp4"></video><figcaption><b>Input</b></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_rm/LUJIZD6WEfc_1.mp4"></video><figcaption><b>InstructAV2AV</b><br><span>generates both streams</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_rm/LUJIZD6WEfc_2.mp4"></video><figcaption><b>AVI-Edit</b><br><span>generates the video; audio track is given</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_rm/LUJIZD6WEfc_3.mp4"></video><figcaption><b>CoherentAVEdit</b><br><span>generates the audio; edited video is given</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_rm/LUJIZD6WEfc_4.mp4"></video><figcaption><b>Ours</b><br><span>generates both streams</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_rm/LUJIZD6WEfc_5.mp4"></video><figcaption><b>Reference</b></figcaption></figure></div></div>
 <div class="ex"><span class="tag">R2</span><p class="prompt">Remove <q>birds chirping</q></p><div class="row c6"><figure><video controls preload="metadata" playsinline src="samples/joint_rm/AyCyXaQEWXc_0.mp4"></video><figcaption><b>Input</b></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_rm/AyCyXaQEWXc_1.mp4"></video><figcaption><b>InstructAV2AV</b><br><span>generates both streams</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_rm/AyCyXaQEWXc_2.mp4"></video><figcaption><b>AVI-Edit</b><br><span>generates the video; audio track is given</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_rm/AyCyXaQEWXc_3.mp4"></video><figcaption><b>CoherentAVEdit</b><br><span>generates the audio; edited video is given</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_rm/AyCyXaQEWXc_4.mp4"></video><figcaption><b>Ours</b><br><span>generates both streams</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_rm/AyCyXaQEWXc_5.mp4"></video><figcaption><b>Reference</b></figcaption></figure></div></div>
@@ -127,7 +127,7 @@ figcaption span { color: #777; font-size: 11.5px; }
 <div class="ex"><span class="tag">R5</span><p class="prompt">Remove <q>dogs</q></p><div class="row c6"><figure><video controls preload="metadata" playsinline src="samples/joint_rm/WzEee4M6HbA_000012_0.mp4"></video><figcaption><b>Input</b></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_rm/WzEee4M6HbA_000012_1.mp4"></video><figcaption><b>InstructAV2AV</b><br><span>generates both streams</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_rm/WzEee4M6HbA_000012_2.mp4"></video><figcaption><b>AVI-Edit</b><br><span>generates the video; audio track is given</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_rm/WzEee4M6HbA_000012_3.mp4"></video><figcaption><b>CoherentAVEdit</b><br><span>generates the audio; edited video is given</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_rm/WzEee4M6HbA_000012_4.mp4"></video><figcaption><b>Ours</b><br><span>generates both streams</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_rm/WzEee4M6HbA_000012_5.mp4"></video><figcaption><b>Reference</b></figcaption></figure></div></div>
 
 <h2 id="joint-addition"><span class="num">4.2</span>Addition</h2>
-<p class="desc">Clips A1–A5. Every method that generates video is additionally given the first frame of the target.</p>
+<p class="desc">Methods that generate video are also given the first frame of the target.</p>
 
 <div class="ex"><span class="tag">A1</span><p class="prompt">Add <q>flute</q></p><div class="row c6"><figure><video controls preload="metadata" playsinline src="samples/joint_add/rjT8KXyEsjg_000130_0.mp4"></video><figcaption><b>Input</b></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_add/rjT8KXyEsjg_000130_1.mp4"></video><figcaption><b>InstructAV2AV</b><br><span>generates both streams</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_add/rjT8KXyEsjg_000130_2.mp4"></video><figcaption><b>AVI-Edit</b><br><span>generates the video; audio track is given</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_add/rjT8KXyEsjg_000130_3.mp4"></video><figcaption><b>CoherentAVEdit</b><br><span>generates the audio; edited video is given</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_add/rjT8KXyEsjg_000130_4.mp4"></video><figcaption><b>Ours</b><br><span>generates both streams</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_add/rjT8KXyEsjg_000130_5.mp4"></video><figcaption><b>Reference</b></figcaption></figure></div></div>
 <div class="ex"><span class="tag">A2</span><p class="prompt">Add <q>train engine</q></p><div class="row c6"><figure><video controls preload="metadata" playsinline src="samples/joint_add/X1B6bDrgzXM_000050_0.mp4"></video><figcaption><b>Input</b></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_add/X1B6bDrgzXM_000050_1.mp4"></video><figcaption><b>InstructAV2AV</b><br><span>generates both streams</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_add/X1B6bDrgzXM_000050_2.mp4"></video><figcaption><b>AVI-Edit</b><br><span>generates the video; audio track is given</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_add/X1B6bDrgzXM_000050_3.mp4"></video><figcaption><b>CoherentAVEdit</b><br><span>generates the audio; edited video is given</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_add/X1B6bDrgzXM_000050_4.mp4"></video><figcaption><b>Ours</b><br><span>generates both streams</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_add/X1B6bDrgzXM_000050_5.mp4"></video><figcaption><b>Reference</b></figcaption></figure></div></div>
@@ -136,7 +136,7 @@ figcaption span { color: #777; font-size: 11.5px; }
 <div class="ex"><span class="tag">A5</span><p class="prompt">Add <q>helicopter</q></p><div class="row c6"><figure><video controls preload="metadata" playsinline src="samples/joint_add/RvJkdOO8EUo_000070_0.mp4"></video><figcaption><b>Input</b></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_add/RvJkdOO8EUo_000070_1.mp4"></video><figcaption><b>InstructAV2AV</b><br><span>generates both streams</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_add/RvJkdOO8EUo_000070_2.mp4"></video><figcaption><b>AVI-Edit</b><br><span>generates the video; audio track is given</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_add/RvJkdOO8EUo_000070_3.mp4"></video><figcaption><b>CoherentAVEdit</b><br><span>generates the audio; edited video is given</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_add/RvJkdOO8EUo_000070_4.mp4"></video><figcaption><b>Ours</b><br><span>generates both streams</span></figcaption></figure><figure><video controls preload="metadata" playsinline src="samples/joint_add/RvJkdOO8EUo_000070_5.mp4"></video><figcaption><b>Reference</b></figcaption></figure></div></div>
 
 <h1 id="more"><span class="num">5</span>More examples</h1>
-<p class="desc">Further results of our model, selected automatically: an audio-visual judge (a multimodal LLM) must confirm the edit in the video, in the audio, and their synchronisation.</p>
+<p class="desc">Further AVIO results, selected by an audiovisual judge that checks the edit in video, audio and their synchronisation.</p>
 
 <h2 id="more-removal"><span class="num">5.1</span>Removal</h2>
 <p class="desc">Text prompt only (R6–R29).</p>
@@ -200,10 +200,10 @@ figcaption span { color: #777; font-size: 11.5px; }
 </div>
 
 <h1 id="failures"><span class="num">6</span>Failure cases</h1>
-<p class="desc">Typical failures of the dataset and of our model, grouped by type. They were found with the audio-visual judge, which is asked whether the object is visible, whether it is audible, and whether sound and picture are in sync; its explanation is quoted under each example.</p>
+<p class="desc">Typical failures of the dataset and of AVIO, grouped by type, with the audiovisual judge's explanation under each example.</p>
 
 <h2 id="failures-dataset"><span class="num">6.1</span>Dataset failures</h2>
-<p class="desc">Errors in how the pairs were built; they bound what any model trained or scored on this data can reach.</p>
+<p class="desc">Errors in how the pairs were built.</p>
 
 <h3 id="f-d_audio"><span class="num">6.1.1</span>Sound separation leaves the object audible</h3>
 <p class="desc">The separated soundtrack of the edited clip still contains the object&#x27;s sound.</p>
@@ -227,7 +227,7 @@ figcaption span { color: #777; font-size: 11.5px; }
 </div>
 
 <h2 id="failures-removal"><span class="num">6.2</span>Removal failures</h2>
-<p class="desc">Our model, text prompt only, on clips whose input clearly shows and sounds the object.</p>
+<p class="desc">Text prompt only.</p>
 
 <h3 id="f-r_kept"><span class="num">6.2.1</span>The object is left in place</h3>
 <p class="desc">The output is close to the input: the object is still fully visible.</p>
@@ -251,7 +251,7 @@ figcaption span { color: #777; font-size: 11.5px; }
 </div>
 
 <h2 id="failures-addition"><span class="num">6.3</span>Addition failures</h2>
-<p class="desc">Our model, text prompt plus first frame, on clips whose input has neither the object nor its sound.</p>
+<p class="desc">Text prompt plus first frame.</p>
 
 <h3 id="f-a_morph"><span class="num">6.3.1</span>The object drifts away from the first frame (identity or shape changes)</h3>
 <p class="desc">The object starts from the given first frame but its shape or identity changes over time.</p>
