@@ -59,6 +59,72 @@ METHOD_CAPTION = (
     "training, so the same model serves text-only and first-frame-conditioned editing."
 )
 
+EVAL_HTML = """
+<p class="lead">Per-aspect scores and a judge that sees only the edited clip cannot tell editing from destruction. We therefore
+built a <strong>source-aware audiovisual judge</strong>, froze it before any human label existed, and validated it against
+blinded raters. Its headline number is <strong>core success</strong>.</p>
+
+<div class="three">
+  <div class="box"><h4>Inputs</h4><p>Source clip, edited clip and the object name; for addition also the reference frame.
+    8 fps with audio, Gemini at temperature 0, fixed JSON schema with the evidence written out first.</p></div>
+  <div class="box"><h4>Questions</h4><p>The same ones the human raters answer: visual edit, acoustic edit, visual preservation,
+    audio preservation, visual and audio artifact severity, then <em>is there a checkable event?</em> and, only if so,
+    <em>are sound and picture synchronised?</em></p></div>
+  <div class="box"><h4>Metrics</h4><p><strong>Core success</strong>: all four edit and preservation questions pass and no artifact
+    is Major. <strong>Verified consistency</strong>: core success, a checkable event, and a positive sync verdict. A clip
+    without a checkable event never counts as synchronised.</p></div>
+</div>
+
+<h3>Why the single-clip judge was not enough</h3>
+<table class="tbl">
+  <thead><tr><th>Finding</th><th>Single-clip judge (submission)</th><th>Source-aware judge</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Destroyed outputs scored as success.</strong> The cross-attention ablation smears the whole frame.</td>
+        <td>Scores <em>above</em> the main model: removal VES 68 vs 40, sync 90 vs 86. A newer Gemini alone keeps the ordering (71 vs 55).</td>
+        <td>Visual preservation 1 %, Major artifact 100 %, core success 0 %.</td></tr>
+    <tr><td><strong>Sync passed by default.</strong> Clips with only ambient sound have nothing to synchronise.</td>
+        <td>55–82 % of all "synchronised" verdicts were such auto-passes; the addition sync lead of 79 vs 57 is 41 vs 42 without them. Test–retest κ of the sync field 0.34.</td>
+        <td>Checkable event reported separately; sync judged only when one exists.</td></tr>
+    <tr><td><strong>Unchanged clips look consistent.</strong></td>
+        <td>A removal baseline that edits 9 % of clips has the highest sync rate.</td>
+        <td>Consistency is reported only jointly with core success.</td></tr>
+  </tbody>
+</table>
+
+<h3>Agreement with blinded human raters</h3>
+<p class="muted note">10 raters, blind to system identity, outputs shuffled per rater; 86 outputs with a strict human majority.
+Cohen's κ and raw agreement, removal / addition.</p>
+<table class="tbl num">
+  <thead><tr><th class="l">Question</th><th>κ</th><th>Agreement %</th><th>Judge passes, raters fail %</th></tr></thead>
+  <tbody>
+    <tr><td>Visual edit</td><td>0.60 / 0.29</td><td>80 / 74</td><td>18 / 0</td></tr>
+    <tr><td>Acoustic edit</td><td>0.52 / 0.32</td><td>82 / 74</td><td>10 / 33</td></tr>
+    <tr><td>Visual preservation</td><td>0.70 / 0.27</td><td>85 / 82</td><td>7 / 50</td></tr>
+    <tr><td>Major visual artifact</td><td>0.80 / 0.27</td><td>90 / 80</td><td>0 / 33</td></tr>
+    <tr><td><strong>Core success</strong></td><td><strong>0.63 / 0.42</strong></td><td><strong>93 / 70</strong></td><td><strong>3 / 12</strong></td></tr>
+  </tbody>
+</table>
+<p class="muted note">The judge agrees well with the raters on removal and is stricter than them on addition (it passes 67 % of
+visual additions, the raters 92 %), so its errors are mostly missed successes. Inter-rater agreement on audio artifacts is
+near zero, so audio quality is reported with FAD / KL / LSD instead. The raters are co-authors who helped collect data and took
+no part in designing the method or the rubric.</p>
+
+<h3>What it shows on the full test set</h3>
+<p class="muted note">1,425 clips. Pseudo-targets bound what any model trained on them can reach: removal targets keep the
+object's sound in most clips, a limit of current audio separation rather than of the pipeline.</p>
+<table class="tbl num">
+  <thead><tr><th>Task</th><th class="l">System</th><th>Core success %</th><th>Checkable event %</th><th>Synchronised, among checkable %</th><th>Verified consistency %</th></tr></thead>
+  <tbody>
+    <tr><td class="l"><strong>Removal</strong></td><td class="l">Pseudo-target</td><td>4.8</td><td>69.1</td><td>11.0</td><td>0.7</td></tr>
+    <tr><td></td><td class="l">AVIO</td><td>0.9</td><td>71.7</td><td>19.7</td><td>0.0</td></tr>
+    <tr><td></td><td class="l">InstructAV2AV</td><td>1.1</td><td>82.9</td><td>30.6</td><td>0.1</td></tr>
+    <tr><td class="l"><strong>Addition</strong></td><td class="l">Pseudo-target</td><td>43.6</td><td>95.9</td><td>89.5</td><td>41.4</td></tr>
+    <tr><td></td><td class="l">AVIO</td><td>5.5</td><td>87.7</td><td>35.4</td><td>5.0</td></tr>
+    <tr><td></td><td class="l">InstructAV2AV</td><td>2.4</td><td>89.5</td><td>17.7</td><td>1.8</td></tr>
+  </tbody>
+</table>
+"""
+
 # Page order of the index.md top-level sections, with the static blocks slotted in.
 SECTION_ORDER = ["dataset", "best-results", "joint", "unimodal", "more", "failures"]
 SECTION_TITLE = {
@@ -242,10 +308,12 @@ def render(intro, nodes):
 <figure class="fig"><img src="static/images/architecture.jpg" alt="AVIO architecture overview." loading="lazy"><figcaption>{METHOD_CAPTION}</figcaption></figure>
 </div></section>''')
 
+    parts.append(f'<section id="evaluation"{" class=soft" if flip() else ""}><div class="wrap"><h2>Evaluation Protocol</h2>{EVAL_HTML}</div></section>')
+
     for sid in SECTION_ORDER[1:]:
         parts.append(render_section(secs[sid], flip()))
 
-    nav = '<a href="#abstract">Abstract</a><a href="#dataset">Dataset</a><a href="#method">Method</a>' + "".join(
+    nav = '<a href="#abstract">Abstract</a><a href="#dataset">Dataset</a><a href="#method">Method</a><a href="#evaluation">Evaluation</a>' + "".join(
         f'<a href="#{sid}">{NAV_LABEL[sid]}</a>' for sid in SECTION_ORDER[1:])
     authors = ", ".join(f'{n}<sup>{a}</sup>' for n, a in AUTHORS)
     affils = " &nbsp; ".join(f'<sup>{i + 1}</sup>{a}' for i, a in enumerate(AFFILIATIONS))
@@ -392,6 +460,17 @@ section.soft .card{box-shadow:0 1px 2px rgba(16,24,40,.04)}
 .legend .tag{padding:1px 7px;font-size:11px}
 .legend .rm{background:#f6e7e0;color:var(--rm)}.legend .add{background:#e3ecf5;color:var(--add)}.legend .data{background:#ece7f5;color:var(--data)}.legend .fail{background:#f7e3e8;color:var(--fail)}
 
+/* evaluation */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0 8px}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.box h4{margin:0 0 6px;font-size:15px}
+.box p{margin:0;font-size:14px;color:var(--muted);max-width:none}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 4px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.tbl th,.tbl td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top;text-align:left}
+.tbl thead th{border-top:0;background:var(--bg-soft);font-weight:600;font-size:13px;color:var(--muted)}
+.tbl.num td:nth-child(n+2),.tbl.num th:nth-child(n+2){text-align:right;white-space:nowrap}
+.tbl td.l,.tbl th.l{text-align:left}
+@media (max-width:720px){.three{grid-template-columns:1fr}.tbl{display:block;overflow-x:auto}}
 footer{padding:32px 0 48px;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--line)}
 footer a{color:var(--muted)}
 
