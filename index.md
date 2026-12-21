@@ -58,7 +58,7 @@ figcaption span { color: #777; font-size: 11.5px; }
 </div>
 
 <h1 id="best-results"><span class="num">2</span>Best results</h1>
-<p class="desc">Our model edits the picture and the soundtrack jointly. These showcase clips reappear in the baseline comparisons of sections 3 and 4 under the same tags.</p>
+<p class="desc">Our model edits the picture and the soundtrack jointly. These showcase clips reappear in the baseline comparisons below under the same tags.</p>
 
 <h2 id="best-removal"><span class="num">2.1</span>Text-guided removal</h2>
 <p class="desc">Text prompt only. The object is clearly visible and audible in the input and is gone from both the picture and the soundtrack in our output.</p>
