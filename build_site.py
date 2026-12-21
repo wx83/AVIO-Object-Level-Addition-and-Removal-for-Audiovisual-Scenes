@@ -6,6 +6,7 @@ captions, judge notes). This script wraps them in a project-page layout: hero, t
 abstract, dataset figure, method figure, then one tabbed player per results section.
 """
 import html
+import json
 import re
 import sys
 from pathlib import Path
@@ -60,40 +61,41 @@ METHOD_CAPTION = (
 )
 
 EVAL_HTML = """
-<p class="lead">Per-aspect scores and a judge that sees only the edited clip cannot tell editing from destruction. We therefore
-built a <strong>source-aware audiovisual judge</strong>, froze it before any human label existed, and validated it against
-blinded raters. Its headline number is <strong>core success</strong>.</p>
+<p class="lead">A judge that sees only the edited clip cannot tell editing from destruction. Ours sees the <strong>source and
+the edit</strong>, answers the same questions as the human raters, and was frozen before any human label existed.</p>
 
 <div class="three">
-  <div class="box"><h4>Inputs</h4><p>Source clip, edited clip and the object name; for addition also the reference frame.
-    8 fps with audio, Gemini at temperature 0, fixed JSON schema with the evidence written out first.</p></div>
-  <div class="box"><h4>Questions</h4><p>The same ones the human raters answer: visual edit, acoustic edit, visual preservation,
-    audio preservation, visual and audio artifact severity, then <em>is there a checkable event?</em> and, only if so,
-    <em>are sound and picture synchronised?</em></p></div>
-  <div class="box"><h4>Metrics</h4><p><strong>Core success</strong>: all four edit and preservation questions pass and no artifact
-    is Major. <strong>Verified consistency</strong>: core success, a checkable event, and a positive sync verdict. A clip
-    without a checkable event never counts as synchronised.</p></div>
+  <div class="box"><h4>Inputs</h4><p>Source clip, edited clip, object name; the reference frame for addition. 8 fps with audio,
+    Gemini at temperature 0, evidence first, fixed JSON.</p></div>
+  <div class="box"><h4>Questions</h4><p>Visual edit, acoustic edit, visual and audio preservation, artifact severity; then
+    <em>is there a checkable event?</em> and only if so <em>is it synchronised?</em></p></div>
+  <div class="box"><h4>Core success</h4><p>All four edit and preservation questions pass and no artifact is Major.
+    Synchronisation is reported only on top of core success.</p></div>
 </div>
+
+<h3>Judge verdicts on sampled outputs</h3>
+<p class="muted note">Each example shows the human majority, the source-aware judge, and the synchronisation verdict of
+the submission's single-clip judge. Click an example to play it.</p>
+{{JUDGE_EXAMPLES}}
 
 <h3>Why the single-clip judge was not enough</h3>
 <table class="tbl">
-  <thead><tr><th>Finding</th><th>Single-clip judge (submission)</th><th>Source-aware judge</th></tr></thead>
+  <thead><tr><th>Finding</th><th>Single-clip judge</th><th>Source-aware judge</th></tr></thead>
   <tbody>
-    <tr><td><strong>Destroyed outputs scored as success.</strong> The cross-attention ablation smears the whole frame.</td>
-        <td>Scores <em>above</em> the main model: removal VES 68 vs 40, sync 90 vs 86. A newer Gemini alone keeps the ordering (71 vs 55).</td>
-        <td>Visual preservation 1 %, Major artifact 100 %, core success 0 %.</td></tr>
-    <tr><td><strong>Sync passed by default.</strong> Clips with only ambient sound have nothing to synchronise.</td>
-        <td>55–82 % of all "synchronised" verdicts were such auto-passes; the addition sync lead of 79 vs 57 is 41 vs 42 without them. Test–retest κ of the sync field 0.34.</td>
-        <td>Checkable event reported separately; sync judged only when one exists.</td></tr>
+    <tr><td><strong>Destroyed outputs scored as success</strong> (cross-attention ablation).</td>
+        <td>Above the main model: removal VES 68 vs 40, sync 90 vs 86.</td>
+        <td>Preservation 1 %, Major artifact 100 %, core 0 %.</td></tr>
+    <tr><td><strong>Sync passed by default</strong> when nothing can be checked.</td>
+        <td>55–82 % of "synchronised" verdicts; test–retest κ 0.34.</td>
+        <td>Checkable event reported separately.</td></tr>
     <tr><td><strong>Unchanged clips look consistent.</strong></td>
-        <td>A removal baseline that edits 9 % of clips has the highest sync rate.</td>
-        <td>Consistency is reported only jointly with core success.</td></tr>
+        <td>A baseline that edits 9 % of clips has the highest sync rate.</td>
+        <td>Sync counted only with core success.</td></tr>
   </tbody>
 </table>
 
 <h3>Agreement with blinded human raters</h3>
-<p class="muted note">10 raters, blind to system identity, outputs shuffled per rater; 86 outputs with a strict human majority.
-Cohen's κ and raw agreement, removal / addition.</p>
+<p class="muted note">86 outputs, 10 raters blind to system identity, strict majority. κ and agreement, removal / addition.</p>
 <table class="tbl num">
   <thead><tr><th class="l">Question</th><th>κ</th><th>Agreement %</th><th>Judge passes, raters fail %</th></tr></thead>
   <tbody>
@@ -104,16 +106,14 @@ Cohen's κ and raw agreement, removal / addition.</p>
     <tr><td><strong>Core success</strong></td><td><strong>0.63 / 0.42</strong></td><td><strong>93 / 70</strong></td><td><strong>3 / 12</strong></td></tr>
   </tbody>
 </table>
-<p class="muted note">The judge agrees well with the raters on removal and is stricter than them on addition (it passes 67 % of
-visual additions, the raters 92 %), so its errors are mostly missed successes. Inter-rater agreement on audio artifacts is
-near zero, so audio quality is reported with FAD / KL / LSD instead. The raters are co-authors who helped collect data and took
-no part in designing the method or the rubric.</p>
+<p class="muted note">Good agreement on removal; stricter than the raters on addition, so its errors are mostly missed
+successes. Audio-artifact ratings do not agree even between raters, so audio quality is reported with FAD / KL / LSD.</p>
 
-<h3>What it shows on the full test set</h3>
-<p class="muted note">1,425 clips. Pseudo-targets bound what any model trained on them can reach: removal targets keep the
-object's sound in most clips, a limit of current audio separation rather than of the pipeline.</p>
+<h3>Full test set</h3>
+<p class="muted note">1,425 clips. Pseudo-targets bound what any model trained on them can reach; removal targets usually keep
+the object's sound, a limit of current audio separation.</p>
 <table class="tbl num">
-  <thead><tr><th>Task</th><th class="l">System</th><th>Core success %</th><th>Checkable event %</th><th>Synchronised, among checkable %</th><th>Verified consistency %</th></tr></thead>
+  <thead><tr><th class="l">Task</th><th class="l">System</th><th>Core success %</th><th>Checkable event %</th><th>Synchronised, among checkable %</th><th>Verified consistency %</th></tr></thead>
   <tbody>
     <tr><td class="l"><strong>Removal</strong></td><td class="l">Pseudo-target</td><td>4.8</td><td>69.1</td><td>11.0</td><td>0.7</td></tr>
     <tr><td></td><td class="l">AVIO</td><td>0.9</td><td>71.7</td><td>19.7</td><td>0.0</td></tr>
@@ -272,6 +272,68 @@ def render_group(node, depth):
     return "".join(out)
 
 
+JUDGE_FIELDS = [("V", "Visual edit"), ("A", "Acoustic edit"), ("P_visual", "Visual pres."), ("P_audio", "Audio pres."),
+                ("artifact_visual", "Vis. artifact"), ("artifact_audio", "Aud. artifact"), ("core", "Core")]
+
+
+def chip(val, kind):
+    """val: human 1/0/None, judge Pass/Fail/Uncertain/NA, artifact None/Minor/Major."""
+    if kind == "human":
+        txt, cls = {1: ("Pass", "ok"), 0: ("Fail", "bad")}.get(val, ("split", "na"))
+    elif kind == "artifact":
+        txt, cls = (val, "bad" if val == "Major" else "ok") if val else ("–", "na")
+    else:
+        txt, cls = {"Pass": ("Pass", "ok"), "Fail": ("Fail", "bad"), "Yes": ("Yes", "ok"), "No": ("No", "bad")}.get(val, (val or "–", "na"))
+    return f'<span class="chip {cls}">{txt}</span>'
+
+
+def render_judge_examples():
+    path = ROOT / "judge_examples.json"
+    if not path.is_file():
+        return ""
+    exs = json.loads(path.read_text())
+    btns, cards = [], []
+    for i, e in enumerate(exs):
+        verb = "Remove" if e["task"] == "removal" else "Add"
+        btns.append(f'<button type="button" class="tab" role="tab" aria-selected="{"true" if i == 0 else "false"}" data-i="{i}">'
+                    f'<span class="t">{"R" if e["task"] == "removal" else "A"}</span>{html.escape(e["text"])}</button>')
+        figs = [f'<figure class="fig input"><div class="vwrap"><video playsinline preload="none" data-src="{e["src"]}"></video>'
+                f'<button class="solo" type="button" title="Hear this clip" aria-label="Hear this clip"></button></div>'
+                f'<figcaption><span class="lbl">Input</span></figcaption></figure>']
+        if e.get("ref"):
+            figs.append(f'<figure class="fig"><div class="vwrap img"><img src="{e["ref"]}" alt="Reference frame" loading="lazy"></div>'
+                        f'<figcaption><span class="lbl">First frame</span></figcaption></figure>')
+        role = "ours" if e["method"] == "AVIO" else "base"
+        figs.append(f'<figure class="fig {role}"><div class="vwrap"><video playsinline preload="none" data-src="{e["out"]}"></video>'
+                    f'<button class="solo" type="button" title="Hear this clip" aria-label="Hear this clip"></button></div>'
+                    f'<figcaption><span class="lbl">{html.escape(e["method"])}</span></figcaption></figure>')
+        j = e["judge"]
+        judge_core = "Pass" if all(j[k] == "Pass" for k in ["V", "A", "P_visual"]) and j["P_audio"] in ("Pass", "NA") \
+            and j["artifact_visual"] != "Major" and j["artifact_audio"] != "Major" else "Fail"
+        head = "".join(f"<th>{lbl}</th>" for _, lbl in JUDGE_FIELDS)
+        hrow = "".join(f"<td>{chip(e['human'][k], 'human')}</td>" for k, _ in JUDGE_FIELDS)
+        jrow = "".join(f"<td>{chip(judge_core if k == 'core' else j[k], 'artifact' if k.startswith('artifact') else 'judge')}</td>" for k, _ in JUDGE_FIELDS)
+        old = e.get("old") or {}
+        sync_j = j["consistency_label"] if j["consistency_verifiable"] == "Yes" else "no checkable event"
+        verdicts = (f'<table class="verdicts"><thead><tr><th></th>{head}<th>Synchronised</th></tr></thead><tbody>'
+                    f'<tr><th>Raters ({e["n_raters"]})</th>{hrow}<td><span class="chip na">not asked</span></td></tr>'
+                    f'<tr><th>Source-aware judge</th>{jrow}<td>{chip(sync_j, "judge")}</td></tr>'
+                    f'<tr><th>Single-clip judge</th><td colspan="{len(JUDGE_FIELDS)}" class="dim">not source-aware: no preservation or artifact questions</td>'
+                    f'<td>{chip(old.get("q3"), "judge")}</td></tr></tbody></table>')
+        notes = []
+        if e.get("judge_notes") and e["judge_notes"].lower() != "none":
+            notes.append(f'<p class="ev"><b>Judge:</b> {html.escape(e["judge_notes"])}</p>')
+        if old.get("q3_reason"):
+            notes.append(f'<p class="ev"><b>Single-clip judge on sync:</b> “{html.escape(old["q3_reason"])}”</p>')
+        cards.append(f'<article class="card {"rm" if e["task"] == "removal" else "add"}"{" hidden" if i else ""}>'
+                     f'<header class="card-h"><span class="tag">{"R" if e["task"] == "removal" else "A"}</span>'
+                     f'<h4 class="prompt"><span class="verb">{verb}</span> <q>{html.escape(e["text"])}</q></h4>'
+                     f'<button type="button" class="playall" aria-label="Play all clips together">'
+                     f'<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span>Play all</span></button></header>'
+                     f'<div class="grid c{len(figs)}">{"".join(figs)}</div>{verdicts}{"".join(notes)}</article>')
+    return f'<div class="player"><div class="tabs clips" role="tablist">{"".join(btns)}</div><div class="stage">{"".join(cards)}</div></div>'
+
+
 def render_section(sec, soft, extra_top=""):
     lead = "".join(f'<p class="lead">{d}</p>' for d in sec["desc"])
     body = render_player(sec["ex"]) + render_group(sec, 1)
@@ -308,7 +370,7 @@ def render(intro, nodes):
 <figure class="fig"><img src="static/images/architecture.jpg" alt="AVIO architecture overview." loading="lazy"><figcaption>{METHOD_CAPTION}</figcaption></figure>
 </div></section>''')
 
-    parts.append(f'<section id="evaluation"{" class=soft" if flip() else ""}><div class="wrap"><h2>Evaluation Protocol</h2>{EVAL_HTML}</div></section>')
+    parts.append(f'<section id="evaluation"{" class=soft" if flip() else ""}><div class="wrap"><h2>Evaluation Protocol</h2>{EVAL_HTML.replace("{{JUDGE_EXAMPLES}}", render_judge_examples())}</div></section>')
 
     for sid in SECTION_ORDER[1:]:
         parts.append(render_section(secs[sid], flip()))
@@ -461,6 +523,17 @@ section.soft .card{box-shadow:0 1px 2px rgba(16,24,40,.04)}
 .legend .rm{background:#f6e7e0;color:var(--rm)}.legend .add{background:#e3ecf5;color:var(--add)}.legend .data{background:#ece7f5;color:var(--data)}.legend .fail{background:#f7e3e8;color:var(--fail)}
 
 /* evaluation */
+.vwrap.img img{width:100%;height:100%;object-fit:cover}
+.verdicts{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:14px}
+.verdicts th,.verdicts td{padding:5px 6px;text-align:center;border-top:1px solid var(--line);white-space:nowrap}
+.verdicts thead th{border-top:0;color:var(--muted);font-weight:500;font-size:11.5px}
+.verdicts tbody th{text-align:left;font-weight:600;color:var(--ink)}
+.verdicts td.dim{color:var(--muted);font-style:italic;white-space:normal;text-align:left;font-size:12px}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600}
+.chip.ok{background:#e3f1e8;color:#2f7d4f}.chip.bad{background:#f8e1e1;color:#b3261e}.chip.na{background:var(--bg-soft);color:var(--muted);font-weight:500}
+.ev{margin:8px 0 0;font-size:13px;color:var(--muted);max-width:none}
+.ev b{color:var(--ink);font-weight:600}
+@media (max-width:720px){.verdicts{display:block;overflow-x:auto}}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0 8px}
 .box{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
 .box h4{margin:0 0 6px;font-size:15px}
@@ -469,7 +542,7 @@ section.soft .card{box-shadow:0 1px 2px rgba(16,24,40,.04)}
 .tbl th,.tbl td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top;text-align:left}
 .tbl thead th{border-top:0;background:var(--bg-soft);font-weight:600;font-size:13px;color:var(--muted)}
 .tbl.num td:nth-child(n+2),.tbl.num th:nth-child(n+2){text-align:right;white-space:nowrap}
-.tbl td.l,.tbl th.l{text-align:left}
+.tbl.num td.l,.tbl.num th.l{text-align:left}
 @media (max-width:720px){.three{grid-template-columns:1fr}.tbl{display:block;overflow-x:auto}}
 footer{padding:32px 0 48px;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--line)}
 footer a{color:var(--muted)}

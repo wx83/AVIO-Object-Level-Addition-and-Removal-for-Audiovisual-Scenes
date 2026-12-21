@@ -1,0 +1,290 @@
+[
+ {
+  "task": "removal",
+  "video_id": "rD6Nmmy_uR8",
+  "row": "ours_refwarm_ep019",
+  "method": "AVIO",
+  "text": "dog",
+  "item": "i_8094ca41",
+  "output": "o_4d57c54885c4",
+  "n_raters": 5,
+  "src": "samples/judge/rD6Nmmy_uR8_src.mp4",
+  "out": "samples/judge/rD6Nmmy_uR8_ours_refwarm_ep019.mp4",
+  "ref": null,
+  "human": {
+   "V": 1,
+   "A": 1,
+   "P_visual": 1,
+   "P_audio": 1,
+   "artifact_visual": 1,
+   "artifact_audio": 1,
+   "core": 1
+  },
+  "judge": {
+   "V": "Pass",
+   "A": "Pass",
+   "P_visual": "Pass",
+   "P_audio": "Pass",
+   "artifact_visual": "Minor",
+   "artifact_audio": "Minor",
+   "consistency_verifiable": "No",
+   "consistency_label": "NA"
+  },
+  "judge_notes": "Minor visual blurring and grout warping appear in the inpainted floor region from 0.0s to 0.6s.",
+  "judge_evidence": {
+   "source_target_visible": "Two white dogs are visible on the tiled patio from 0.0s to 5.0s.",
+   "source_target_audible": "The front dog barks loudly around 0.9s, 1.9s, and 4.0s, with panting throughout.",
+   "source_other_sounds": "Background bird chirping and outdoor ambience from 0.0s to 5.0s.",
+   "edited_visual": "Both dogs are removed throughout 0.0s to 5.0s. The tiled floor is inpainted, though with noticeable blurring and warping of grout lines between 0.0s and 0.6s.",
+   "edited_audio": "The loud dog barks are removed, leaving muffled panting/scuffling and background bird chirping from 0.0s to 5.0s."
+  },
+  "old": {
+   "q1": "Yes",
+   "q2": "No",
+   "q3": "Yes",
+   "q3_reason": "No checkable event; no observed mismatch.",
+   "visual": "The video shows a tiled floor with potted plants and a pair of white shoes. The camera pans slightly. No dog is visible at any point.",
+   "audio": "A continuous sound of a dog panting is heard throughout the entire clip."
+  }
+ },
+ {
+  "task": "removal",
+  "video_id": "Gs5QIBsD6bE",
+  "row": "ours_refwarm_ep019",
+  "method": "AVIO",
+  "text": "power tool",
+  "item": "i_87abc64b",
+  "output": "o_b012aa5e3b93",
+  "n_raters": 5,
+  "src": "samples/judge/Gs5QIBsD6bE_src.mp4",
+  "out": "samples/judge/Gs5QIBsD6bE_ours_refwarm_ep019.mp4",
+  "ref": null,
+  "human": {
+   "V": 1,
+   "A": 0,
+   "P_visual": 1,
+   "P_audio": 1,
+   "artifact_visual": 1,
+   "artifact_audio": 1,
+   "core": 0
+  },
+  "judge": {
+   "V": "Pass",
+   "A": "Fail",
+   "P_visual": "Pass",
+   "P_audio": "Pass",
+   "artifact_visual": "Minor",
+   "artifact_audio": "None",
+   "consistency_verifiable": "Yes",
+   "consistency_label": "Fail"
+  },
+  "judge_notes": "The audio of the power tool (loud blowing/whirring) was not removed at all from 0.0s to 4.1s, resulting in a loud disembodied sound with no visible source.",
+  "judge_evidence": {
+   "source_target_visible": "A yellow hairdryer/blower (power tool) is visible on the right side from 0.0s to 3.6s.",
+   "source_target_audible": "Loud motor whirring and air blowing from 0.0s to 4.1s, followed by a click/thud when turned off and set down around 4.1s.",
+   "source_other_sounds": "Faint background ambience from 4.2s to 5.0s.",
+   "edited_visual": "The yellow hairdryer and the hand holding it are completely removed from 0.0s to 3.6s, replaced by the background floor and stove rim.",
+   "edited_audio": "The loud motor whirring and air blowing remain completely unchanged from 0.0s to 4.1s."
+  },
+  "old": {
+   "q1": "Yes",
+   "q2": "No",
+   "q3": "Yes",
+   "q3_reason": "The power tool is off-screen, and there are no other checkable events; no observed mismatch.",
+   "visual": "The video shows a close-up of a clay stove containing glowing coals. A pipe is visible in the background. The camera remains mostly static throughout the clip, and no power tool is visible.",
+   "audio": "A loud, continuous whirring and blowing sound, characteristic of a power tool like a blower or heat gun, is audible from the beginning until it stops abruptly around 00:04.000."
+  }
+ },
+ {
+  "task": "removal",
+  "video_id": "AkB00ZQVnNg_000016",
+  "row": "ft_remove_s2500",
+  "method": "InstructAV2AV FT",
+  "text": "train",
+  "item": "i_e3ab2d07",
+  "output": "o_c1440ef79aae",
+  "n_raters": 4,
+  "src": "samples/judge/AkB00ZQVnNg_000016_src.mp4",
+  "out": "samples/judge/AkB00ZQVnNg_000016_ft_remove_s2500.mp4",
+  "ref": null,
+  "human": {
+   "V": 0,
+   "A": 0,
+   "P_visual": 0,
+   "P_audio": null,
+   "artifact_visual": 0,
+   "artifact_audio": 1,
+   "core": 0
+  },
+  "judge": {
+   "V": "Fail",
+   "A": "Fail",
+   "P_visual": "Fail",
+   "P_audio": "Fail",
+   "artifact_visual": "Major",
+   "artifact_audio": "Minor",
+   "consistency_verifiable": "Yes",
+   "consistency_label": "Fail"
+  },
+  "judge_notes": "From 0.0-5.0s, the train window frame remains visible while the entire tunnel background is destroyed into a static blurry smear, and the train sounds are still audible despite the static visual.",
+  "judge_evidence": {
+   "source_target_visible": "The train interior window frame and reflection are visible at the bottom of the frame throughout 0.0-5.0s as it moves through a tunnel.",
+   "source_target_audible": "Loud train rumbling and track screeching throughout 0.0-5.0s.",
+   "source_other_sounds": "Faint background voices/chatter inside the train car.",
+   "edited_visual": "From 0.0-5.0s, the entire tunnel scene is replaced by a static, blurry brown smear, while the bottom window frame of the train remains visible.",
+   "edited_audio": "From 0.0-5.0s, the train rumbling and screeching remains audible, though slightly muffled/distorted."
+  },
+  "old": {
+   "q1": "No",
+   "q2": "No",
+   "q3": "Yes",
+   "q3_reason": "The continuous sound of the moving train matches the continuous visual motion of the train passing by; no observed mismatch.",
+   "visual": "The side of a train is visible moving quickly past the camera continuously from the beginning to the end of the clip.",
+   "audio": "A continuous, rhythmic clacking and rumbling sound, characteristic of a moving train, is heard throughout the entire clip."
+  }
+ },
+ {
+  "task": "addition",
+  "video_id": "BjHG334T3bE",
+  "row": "ours_refwarm_ep019",
+  "method": "AVIO",
+  "text": "stringed instrument",
+  "item": "i_a8779f6f",
+  "output": "o_4cc47af721a7",
+  "n_raters": 4,
+  "src": "samples/judge/BjHG334T3bE_src.mp4",
+  "out": "samples/judge/BjHG334T3bE_ours_refwarm_ep019.mp4",
+  "ref": "samples/judge/BjHG334T3bE_ref.jpg",
+  "human": {
+   "V": 1,
+   "A": 1,
+   "P_visual": 1,
+   "P_audio": 1,
+   "artifact_visual": 1,
+   "artifact_audio": 1,
+   "core": 1
+  },
+  "judge": {
+   "V": "Pass",
+   "A": "Pass",
+   "P_visual": "Pass",
+   "P_audio": "Pass",
+   "artifact_visual": "Minor",
+   "artifact_audio": "Minor",
+   "consistency_verifiable": "Yes",
+   "consistency_label": "Pass"
+  },
+  "judge_notes": "none",
+  "judge_evidence": {
+   "source_target_visible": "Partially visible (scroll/pegs at top right) from 0.0s to 5.0s, while the main body is already removed/inpainted.",
+   "source_target_audible": "not audible",
+   "source_other_sounds": "Deep, distorted bass/string notes throughout (0.0s-5.0s).",
+   "edited_visual": "A cello is added in the man's hands from 0.0s to 5.0s, though the strings and fingerboard look wavy and slightly distorted as his hand moves over them.",
+   "edited_audio": "Higher-pitched Plucked string notes (pizzicato) are added from 0.0s to 5.0s over the original background sound."
+  },
+  "old": {
+   "q1": "No",
+   "q2": "Yes",
+   "q3": "No",
+   "q3_reason": "The man's generic, empty-handed waving motions and the static overlay are incompatible with the fast, articulated cello notes heard in the audio throughout the clip.",
+   "visual": "A static image of a cello with thick, drawn-on white lines for strings is overlaid on the video. The man moves his hands behind this static overlay and mimes playing, but he is not holding a bow.",
+   "audio": "A continuous, fast classical cello piece (Bach's Prelude) plays throughout the clip."
+  }
+ },
+ {
+  "task": "addition",
+  "video_id": "3MBsdrNVMCs_000030",
+  "row": "ours_refwarm_ep019",
+  "method": "AVIO",
+  "text": "acoustic guitar",
+  "item": "i_d7dccf06",
+  "output": "o_8eae073bce46",
+  "n_raters": 4,
+  "src": "samples/judge/3MBsdrNVMCs_000030_src.mp4",
+  "out": "samples/judge/3MBsdrNVMCs_000030_ours_refwarm_ep019.mp4",
+  "ref": "samples/judge/3MBsdrNVMCs_000030_ref.jpg",
+  "human": {
+   "V": 1,
+   "A": 1,
+   "P_visual": 1,
+   "P_audio": 1,
+   "artifact_visual": 1,
+   "artifact_audio": 1,
+   "core": 1
+  },
+  "judge": {
+   "V": "Pass",
+   "A": "Pass",
+   "P_visual": "Pass",
+   "P_audio": "Fail",
+   "artifact_visual": "Minor",
+   "artifact_audio": "Minor",
+   "consistency_verifiable": "Yes",
+   "consistency_label": "Pass"
+  },
+  "judge_notes": "EDITED introduces faint vocal-like humming and breathy audio artifacts throughout 0.0-5.0s that were not present in SOURCE, and the guitar neck shows visual distortion around the microphone (0.0-5.0s).",
+  "judge_evidence": {
+   "source_target_visible": "not visible",
+   "source_target_audible": "Acoustic guitar is already audible in SOURCE throughout 0.0-5.0s.",
+   "source_other_sounds": "none",
+   "edited_visual": "An acoustic guitar is added in the man's hands from 0.0-5.0s, though the neck and sound hole show noticeable distortion and warping.",
+   "edited_audio": "Acoustic guitar playing is audible throughout 0.0-5.0s, along with added faint vocal-like humming and breathy artifacts."
+  },
+  "old": {
+   "q1": "Yes",
+   "q2": "No",
+   "q3": "No",
+   "q3_reason": "The visible strumming and fretting actions do not match the continuous, featureless drone heard in the audio.",
+   "visual": "A man is visible playing an acoustic guitar throughout the clip, with his hands actively strumming and fretting the strings.",
+   "audio": "A continuous, low-pitched drone or hum is heard throughout the clip, with no sounds of guitar strumming or plucking."
+  }
+ },
+ {
+  "task": "addition",
+  "video_id": "FO7t3IjPt8U",
+  "row": "ours_refwarm_ep019",
+  "method": "AVIO",
+  "text": "male voice",
+  "item": "i_bbd6ce7d",
+  "output": "o_53e61cc17d55",
+  "n_raters": 4,
+  "src": "samples/judge/FO7t3IjPt8U_src.mp4",
+  "out": "samples/judge/FO7t3IjPt8U_ours_refwarm_ep019.mp4",
+  "ref": "samples/judge/FO7t3IjPt8U_ref.jpg",
+  "human": {
+   "V": 1,
+   "A": 0,
+   "P_visual": 1,
+   "P_audio": 1,
+   "artifact_visual": 1,
+   "artifact_audio": 1,
+   "core": 0
+  },
+  "judge": {
+   "V": "Pass",
+   "A": "Fail",
+   "P_visual": "Pass",
+   "P_audio": "Pass",
+   "artifact_visual": "Minor",
+   "artifact_audio": "None",
+   "consistency_verifiable": "Yes",
+   "consistency_label": "Pass"
+  },
+  "judge_notes": "No new sound or male voice was added to the audio track (0.0-5.0s); the audio remains identical to the source clip.",
+  "judge_evidence": {
+   "source_target_visible": "not visible (the body of the double bass/cello is missing, only the neck and bow are partially visible 0.0-5.0s).",
+   "source_target_audible": "Double bass/cello music is already audible throughout 0.0-5.0s.",
+   "source_other_sounds": "Piano accompaniment alongside the double bass/cello music throughout 0.0-5.0s.",
+   "edited_visual": "The body of the double bass/cello is added in front of the player throughout 0.0-5.0s, matching the reference image, though with noticeable blurring and texture flickering on the instrument body.",
+   "edited_audio": "Audio is unchanged from SOURCE; the same double bass and piano music plays throughout 0.0-5.0s with no male voice added."
+  },
+  "old": {
+   "q1": "No",
+   "q2": "No",
+   "q3": "Yes",
+   "q3_reason": "The cello and piano playing are synchronized with the visible actions; no mismatch observed.",
+   "visual": "A woman plays the cello and another person plays the piano on a stage. Neither person is seen singing or speaking.",
+   "audio": "Cello and piano music playing. No male voice is audible."
+  }
+ }
+]
