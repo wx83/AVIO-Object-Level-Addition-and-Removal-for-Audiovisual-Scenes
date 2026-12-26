@@ -125,6 +125,101 @@ the object's sound, a limit of current audio separation.</p>
 </table>
 """
 
+AGENT_EXAMPLES = [
+    # suite, clip id, instruction, {system: (object, sound, scene, other, core_votes)}
+    ("remove", "rD6Nmmy_uR8", "Remove the dog.",
+     {"avio": "✓✓✗✓|0", "tool_harness": "✓✓✓✓|3", "pure_code": "✓✓✓✓|3"}),
+    ("remove", "eEVeGx7Gzuo_000104", "Remove the birds.",
+     {"avio": "✓✗✓✓|0", "tool_harness": "✓✓✓✓|3", "pure_code": "✓✗✓✓|1"}),
+    ("add", "QDqBJwoQcNY_000080", "Add the guinea fowl.",
+     {"avio": "✗✓✓✗|0", "tool_harness": "✓✓✓✓|3", "pure_code": "✓✓✓✓|3"}),
+    ("add", "faFZzzkn5Qs_000030", "Add the birds.",
+     {"avio": "✗✓✗✗|0", "tool_harness": "✓✓✓✓|2", "pure_code": "✓✓✓✓|3"}),
+    ("hard", "two_dogs_occlusion", "Remove the dog that barks and its barking.",
+     {"avio": "✗✓✗✓|0", "tool_harness": "✓✓✓✓|3", "pure_code": "✗✓✓✓|0"}),
+    ("hard", "gravel_walker", "Remove the person and the sounds the person makes.",
+     {"avio": "✓✓✗✗|0", "tool_harness": "✓✓✓✓|3", "pure_code": "✓✓✓✓|3"}),
+]
+AGENT_SYS = [("avio", "AVIO", "ours"), ("tool_harness", "Tool harness", "agent"), ("pure_code", "Pure code", "agent")]
+AGENT_SUITE = {"remove": ("R", "Remove"), "add": ("A", "Add"), "hard": ("H", "Hard scene")}
+
+
+def render_agent_examples():
+    btns, cards = [], []
+    for i, (suite, vid, instr, verd) in enumerate(AGENT_EXAMPLES):
+        tag, _ = AGENT_SUITE[suite]
+        short = instr.rstrip(".").replace("Remove the ", "").replace("Add the ", "").replace("Remove the dog that barks and its barking", "barking dog of two").replace("person and the sounds the person makes", "walker on gravel")
+        btns.append(f'<button type="button" class="tab" role="tab" aria-selected="{"true" if i == 0 else "false"}" data-i="{i}"><span class="t">{tag}</span>{html.escape(short)}</button>')
+        figs = [f'<figure class="fig input"><div class="vwrap"><video playsinline preload="none" data-src="samples/agents/{suite}__{vid}__source.mp4"></video>'
+                f'<button class="solo" type="button" title="Hear this clip" aria-label="Hear this clip"></button></div><figcaption><span class="lbl">Input</span></figcaption></figure>']
+        if suite == "add":
+            figs.append(f'<figure class="fig"><div class="vwrap img"><img src="samples/agents/add__{vid}__reference.jpg" alt="Reference frame" loading="lazy"></div><figcaption><span class="lbl">First frame</span></figcaption></figure>')
+        for key, name, role in AGENT_SYS:
+            marks, votes = verd[key].split("|")
+            labels = ["object", "sound", "scene kept", "other sounds kept"]
+            v = " ".join(f'<i class="{"ok" if m == "✓" else "bad"}">{m}</i>{l}' for m, l in zip(marks, labels))
+            core = f'<span class="chip {"ok" if int(votes) >= 2 else "bad"}">core {votes}/3</span>'
+            figs.append(f'<figure class="fig {role}"><div class="vwrap"><video playsinline preload="none" data-src="samples/agents/{suite}__{vid}__{key}.mp4"></video>'
+                        f'<button class="solo" type="button" title="Hear this clip" aria-label="Hear this clip"></button></div>'
+                        f'<figcaption><span class="lbl">{name}</span><span class="sub marks">{v}</span>{core}</figcaption></figure>')
+        cards.append(f'<article class="card {"add" if suite == "add" else "rm"}"{" hidden" if i else ""}>'
+                     f'<header class="card-h"><span class="tag">{tag}</span><h4 class="prompt">{html.escape(instr)}</h4>'
+                     f'<button type="button" class="playall" aria-label="Play all clips together">'
+                     f'<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span>Play all</span></button></header>'
+                     f'<div class="grid c{len(figs)}">{"".join(figs)}</div></article>')
+    return f'<div class="player"><div class="tabs clips" role="tablist">{"".join(btns)}</div><div class="stage">{"".join(cards)}</div></div>'
+
+
+UPDATE_HTML = """
+<div class="upd-head"><span class="pill">Project update · December 2026</span>
+<h2>Two agentic alternatives to a trained editor</h2>
+<p class="lead">Instead of one network, a language-model agent does the edit. We tried two ways and scored them with the same
+source-aware judge as AVIO, on the clips of the human study plus seven generated hard scenes.</p></div>
+
+<div class="two">
+  <div class="box flow">
+    <h4>1 · Tool harness</h4>
+    <p>The agent calls perception and editing tools and cannot see or hear by itself. A video+audio verifier compares each
+    candidate with the source; the agent retries within a fixed budget.</p>
+    <div class="diagram">
+      <span class="nd in">clip + instruction</span><span class="ar">→</span>
+      <span class="nd ag">agent</span><span class="ar">⇄</span>
+      <span class="nd tl">SAM&nbsp;3 · ROSE · SAM-Audio<br>VACE · MMAudio</span><span class="ar">→</span>
+      <span class="nd vf">verifier</span><span class="ar">→</span><span class="nd out">edit</span>
+    </div>
+  </div>
+  <div class="box flow">
+    <h4>2 · Pure code</h4>
+    <p>The agent has no learned model at all. It writes Python (OpenCV, NumPy, SciPy) in a sandbox: it reconstructs the
+    clip as layers and stems, removes or inserts the object layer, and renders the result.</p>
+    <div class="diagram">
+      <span class="nd in">clip + instruction</span><span class="ar">→</span>
+      <span class="nd ag">agent writes code</span><span class="ar">→</span>
+      <span class="nd tl">background plate · object layer<br>audio stems</span><span class="ar">→</span>
+      <span class="nd out">re-render</span>
+    </div>
+  </div>
+</div>
+
+<h3>Core success, majority of three judgements</h3>
+<table class="tbl num">
+  <thead><tr><th class="l">System</th><th>Removal (11)</th><th>Addition (11)</th><th>Hard scenes (7)</th><th>Per clip</th></tr></thead>
+  <tbody>
+    <tr><td class="l">AVIO (256², paper model)</td><td>0</td><td>1</td><td>0</td><td>18 s on one H100</td></tr>
+    <tr><td class="l">InstructAV2AV fine-tuned</td><td>0</td><td>4</td><td>–</td><td></td></tr>
+    <tr><td class="l">Tool harness</td><td>2</td><td>6</td><td>2</td><td>≈ 11 min, $0.2–0.4</td></tr>
+    <tr><td class="l">Pure code</td><td>2</td><td>7</td><td>2</td><td>3–5 min CPU, $1.4–2.5</td></tr>
+    <tr><td class="l">Pseudo-target / real clip</td><td>3</td><td>6</td><td>–</td><td></td></tr>
+  </tbody>
+</table>
+<p class="muted note">Both agents remove the object and keep the scene more often than the trained models; on the hard
+scenes the tool harness removes the right one of two similar sources in 7 of 7. Sound removal stays weak for every system.
+Caveats: pure-code addition is a pasted cut-out that the judge does not penalise, counts are small, one agent run per clip.</p>
+
+<h3>Examples</h3>
+{{AGENT_EXAMPLES}}
+"""
+
 # Page order of the index.md top-level sections, with the static blocks slotted in.
 SECTION_ORDER = ["dataset", "best-results", "joint", "unimodal", "more", "failures"]
 SECTION_TITLE = {
@@ -355,6 +450,7 @@ def render(intro, nodes):
         return soft[0]
 
     parts = []
+    parts.append(f'<section id="update" class="soft upd"><div class="wrap">{UPDATE_HTML.replace("{{AGENT_EXAMPLES}}", render_agent_examples())}</div></section>')
     parts.append(f'''<section id="abstract"><div class="wrap">
 <figure class="fig teaser"><img src="static/images/teaser.jpg" alt="Teaser: donkey added with its braying; lion removed with its roaring."><figcaption>{TEASER_CAPTION}</figcaption></figure>
 <h2>Abstract</h2>{"".join(f"<p>{p}</p>" for p in ABSTRACT)}
@@ -375,7 +471,7 @@ def render(intro, nodes):
     for sid in SECTION_ORDER[1:]:
         parts.append(render_section(secs[sid], flip()))
 
-    nav = '<a href="#abstract">Abstract</a><a href="#dataset">Dataset</a><a href="#method">Method</a><a href="#evaluation">Evaluation</a>' + "".join(
+    nav = '<a href="#update">Update</a><a href="#abstract">Abstract</a><a href="#dataset">Dataset</a><a href="#method">Method</a><a href="#evaluation">Evaluation</a>' + "".join(
         f'<a href="#{sid}">{NAV_LABEL[sid]}</a>' for sid in SECTION_ORDER[1:])
     authors = ", ".join(f'{n}<sup>{a}</sup>' for n, a in AUTHORS)
     affils = " &nbsp; ".join(f'<sup>{i + 1}</sup>{a}' for i, a in enumerate(AFFILIATIONS))
@@ -522,6 +618,25 @@ section.soft .card{box-shadow:0 1px 2px rgba(16,24,40,.04)}
 .legend .tag{padding:1px 7px;font-size:11px}
 .legend .rm{background:#f6e7e0;color:var(--rm)}.legend .add{background:#e3ecf5;color:var(--add)}.legend .data{background:#ece7f5;color:var(--data)}.legend .fail{background:#f7e3e8;color:var(--fail)}
 
+/* update */
+.upd{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.upd .pill{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:600;letter-spacing:.02em;margin-bottom:12px}
+.upd h2::before{display:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0 8px}
+.flow p{font-size:14px;color:var(--muted);margin:0 0 12px;max-width:none}
+.diagram{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;line-height:1.3}
+.nd{display:inline-block;padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:var(--bg-soft);color:var(--ink);text-align:center}
+.nd.ag{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.nd.vf{background:#e3ecf5;border-color:#c9d8e8;color:var(--accent-2);font-weight:600}
+.nd.out{background:#e3f1e8;border-color:#c5e0cf;color:#2f7d4f;font-weight:600}
+.ar{color:var(--muted);font-size:15px}
+.fig.agent .vwrap{border-color:color-mix(in srgb,var(--accent-2) 60%,transparent)}
+.fig.agent figcaption .lbl{color:var(--accent-2)}
+.marks{line-height:1.6}
+.marks i{font-style:normal;font-weight:700;margin:0 2px 0 6px}
+.marks i.ok{color:#2f7d4f}.marks i.bad{color:#b3261e}
+.card figcaption .chip{margin-top:4px}
+@media (max-width:720px){.two{grid-template-columns:1fr}}
 /* evaluation */
 .vwrap.img img{width:100%;height:100%;object-fit:cover}
 .verdicts{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:14px}
