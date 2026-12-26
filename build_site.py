@@ -135,20 +135,33 @@ AGENT_EXAMPLES = [
      {"avio": "✗✓✓✗|0", "tool_harness": "✓✓✓✓|3", "pure_code": "✓✓✓✓|3"}),
     ("add", "faFZzzkn5Qs_000030", "Add the birds.",
      {"avio": "✗✓✗✗|0", "tool_harness": "✓✓✓✓|2", "pure_code": "✓✓✓✓|3"}),
-    ("hard", "two_dogs_occlusion", "Remove the dog that barks and its barking.",
+]
+HARD_EXAMPLES = [
+    ("hard", "two_dogs_occlusion", "Remove the dog that barks and its barking.", "barking dog of two",
      {"avio": "✗✓✗✓|0", "tool_harness": "✓✓✓✓|3", "pure_code": "✗✓✓✓|0"}),
-    ("hard", "gravel_walker", "Remove the person and the sounds the person makes.",
+    ("hard", "dogs_both_bark", "Remove the dog on the left and its barking.", "left dog, both bark",
+     {"avio": "✗✗✗✗|0", "tool_harness": "✓✓✓✗|0", "pure_code": "✓✗✓✓|0"}),
+    ("hard", "two_clappers", "Remove the person on the left and the sound of his clapping.", "left clapper",
+     {"avio": "✗✓✗✗|0", "tool_harness": "✓✗✓✓|0", "pure_code": "✓✓✓✗|0"}),
+    ("hard", "two_basketballs", "Remove the basketball on the right and the sound of its bounces.", "right basketball",
+     {"avio": "✓✓✗✗|0", "tool_harness": "✓✗✓✓|0", "pure_code": "✓✗✓✓|0"}),
+    ("hard", "two_guitars", "Remove the guitarist on the left together with his guitar and the sound of his guitar.", "left guitarist",
+     {"avio": "✗✓✓✓|0", "tool_harness": "✓✓✗✓|0", "pure_code": "✓✗✓✓|0"}),
+    ("hard", "two_scooters", "Remove the scooter that rides away, with its rider and its engine sound.", "scooter riding away",
+     {"avio": "✗✗✓✓|0", "tool_harness": "✓✗✓✓|0", "pure_code": "✓✓✓✓|3"}),
+    ("hard", "gravel_walker", "Remove the person and the sounds the person makes.", "walker on gravel",
      {"avio": "✓✓✗✗|0", "tool_harness": "✓✓✓✓|3", "pure_code": "✓✓✓✓|3"}),
 ]
 AGENT_SYS = [("avio", "AVIO", "ours"), ("tool_harness", "Tool harness", "agent"), ("pure_code", "Pure code", "agent")]
 AGENT_SUITE = {"remove": ("R", "Remove"), "add": ("A", "Add"), "hard": ("H", "Hard scene")}
 
 
-def render_agent_examples():
+def render_agent_examples(examples):
     btns, cards = [], []
-    for i, (suite, vid, instr, verd) in enumerate(AGENT_EXAMPLES):
+    for i, ex in enumerate(examples):
+        suite, vid, instr, verd = ex[0], ex[1], ex[2], ex[-1]
         tag, _ = AGENT_SUITE[suite]
-        short = instr.rstrip(".").replace("Remove the ", "").replace("Add the ", "").replace("Remove the dog that barks and its barking", "barking dog of two").replace("person and the sounds the person makes", "walker on gravel")
+        short = ex[3] if len(ex) == 5 else instr.rstrip(".").replace("Remove the ", "").replace("Add the ", "")
         btns.append(f'<button type="button" class="tab" role="tab" aria-selected="{"true" if i == 0 else "false"}" data-i="{i}"><span class="t">{tag}</span>{html.escape(short)}</button>')
         figs = [f'<figure class="fig input"><div class="vwrap"><video playsinline preload="none" data-src="samples/agents/{suite}__{vid}__source.mp4"></video>'
                 f'<button class="solo" type="button" title="Hear this clip" aria-label="Hear this clip"></button></div><figcaption><span class="lbl">Input</span></figcaption></figure>']
@@ -216,8 +229,22 @@ source-aware judge as AVIO, on the clips of the human study plus seven generated
 scenes the tool harness removes the right one of two similar sources in 7 of 7. Sound removal stays weak for every system.
 Caveats: pure-code addition is a pasted cut-out that the judge does not penalise, counts are small, one agent run per clip.</p>
 
-<h3>Examples</h3>
+<h3>Examples from the human-study clips</h3>
 {{AGENT_EXAMPLES}}
+
+<h3>Hard scenes: where the two kinds of system differ</h3>
+<p class="muted note">Seven generated clips with two similar sources. The instruction picks one by position or behaviour
+(“the dog on the left”, “the scooter that rides away”); the other source and its sound must stay.</p>
+<table class="tbl">
+  <thead><tr><th></th><th>Native multimodal model (AVIO)</th><th>Agentic systems</th></tr></thead>
+  <tbody>
+    <tr><td><strong>How the target is found</strong></td><td>Implicitly, from text conditioning learned on object names; “the left one” is outside its training.</td><td>Explicitly: the agent grounds the phrase, segments one instance, and checks the result against the source.</td></tr>
+    <tr><td><strong>Audio</strong></td><td>Video and audio are denoised jointly in one pass.</td><td>Separation is a separate tool call; same-class sounds (two barks) are the hard part.</td></tr>
+    <tr><td><strong>On the 7 scenes</strong></td><td>Right target removed 2 / 7; major visual artifact in 7 / 7; core 0.</td><td>Right target removed 7 / 7 (tool harness) and 6 / 7 (pure code); scene kept 6–7 / 7; core 2 / 7 each.</td></tr>
+    <tr><td><strong>Cost</strong></td><td>18 s, no language-model calls.</td><td>5–11 min and $0.4–2.5 per clip; one failed tool step can sink the clip.</td></tr>
+  </tbody>
+</table>
+{{HARD_EXAMPLES}}
 """
 
 # Page order of the index.md top-level sections, with the static blocks slotted in.
@@ -450,7 +477,7 @@ def render(intro, nodes):
         return soft[0]
 
     parts = []
-    parts.append(f'<section id="update" class="soft upd"><div class="wrap">{UPDATE_HTML.replace("{{AGENT_EXAMPLES}}", render_agent_examples())}</div></section>')
+    parts.append(f'<section id="update" class="soft upd"><div class="wrap">{UPDATE_HTML.replace("{{AGENT_EXAMPLES}}", render_agent_examples(AGENT_EXAMPLES)).replace("{{HARD_EXAMPLES}}", render_agent_examples(HARD_EXAMPLES))}</div></section>')
     parts.append(f'''<section id="abstract"><div class="wrap">
 <figure class="fig teaser"><img src="static/images/teaser.jpg" alt="Teaser: donkey added with its braying; lion removed with its roaring."><figcaption>{TEASER_CAPTION}</figcaption></figure>
 <h2>Abstract</h2>{"".join(f"<p>{p}</p>" for p in ABSTRACT)}
